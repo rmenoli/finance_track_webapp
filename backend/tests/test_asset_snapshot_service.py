@@ -280,6 +280,48 @@ class TestAssetSnapshotService:
         # Should only have Jan 15 snapshots
         assert all(s.snapshot_date == date2 for s in snapshots)
 
+    def test_get_snapshots_date_only_end_date_includes_full_day(self, db_session):
+        """Test that a date-only (midnight) end_date includes all snapshots on that day."""
+        start_snapshot = datetime(2026, 1, 1, 12, 0, 0)
+        end_day_midnight = datetime(2027, 1, 1, 0, 0, 0)
+        end_day_afternoon = datetime(2027, 1, 1, 15, 30, 0)
+        end_day_late = datetime(2027, 1, 1, 23, 59, 59, 999999)
+        next_day_midnight = datetime(2027, 1, 2, 0, 0, 0)
+
+        for dt in (
+            start_snapshot,
+            end_day_midnight,
+            end_day_afternoon,
+            end_day_late,
+            next_day_midnight,
+        ):
+            asset_snapshot_service.create_snapshot(db_session, dt)
+
+        snapshots = asset_snapshot_service.get_snapshots(
+            db_session,
+            start_date=datetime(2026, 1, 1),
+            end_date=datetime(2027, 1, 1),
+        )
+        returned_dates = {s.snapshot_date for s in snapshots}
+
+        assert returned_dates == {
+            start_snapshot,
+            end_day_midnight,
+            end_day_afternoon,
+            end_day_late,
+        }
+
+        # Explicit non-midnight timestamp remains an exact <= upper bound
+        snapshots_with_time = asset_snapshot_service.get_snapshots(
+            db_session,
+            start_date=datetime(2026, 1, 1),
+            end_date=datetime(2027, 1, 1, 10, 0, 0),
+        )
+        assert {s.snapshot_date for s in snapshots_with_time} == {
+            start_snapshot,
+            end_day_midnight,
+        }
+
     def test_get_snapshots_with_asset_type_filter(self, db_session):
         """Test filtering snapshots by asset type."""
         # Create assets
@@ -599,6 +641,22 @@ class TestAssetSnapshotService:
         )
         assert len(summaries) == 1
         assert summaries[0].snapshot_date == date2
+
+    def test_get_snapshot_summaries_date_only_end_date_includes_full_day(self, db_session):
+        """Test that date-only end_date includes snapshots taken later on that day."""
+        start_snapshot = datetime(2026, 1, 1, 9, 0, 0)
+        end_day_snapshot = datetime(2027, 1, 1, 18, 45, 0)
+        next_day_snapshot = datetime(2027, 1, 2, 0, 0, 0)
+
+        for dt in (start_snapshot, end_day_snapshot, next_day_snapshot):
+            asset_snapshot_service.create_snapshot(db_session, dt)
+
+        summaries, _ = asset_snapshot_service.get_snapshot_summaries(
+            db_session,
+            start_date=datetime(2026, 1, 1),
+            end_date=datetime(2027, 1, 1),
+        )
+        assert [s.snapshot_date for s in summaries] == [end_day_snapshot, start_snapshot]
 
     def test_get_snapshot_summaries_empty(self, db_session):
         """Test getting summaries when no snapshots exist."""

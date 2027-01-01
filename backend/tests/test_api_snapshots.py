@@ -125,6 +125,33 @@ class TestSnapshotsAPI:
         json_data = response.json()
         assert json_data["total"] == 2  # date1 and date2
 
+    def test_get_snapshots_with_date_only_end_date_inclusive(self, client, db_session):
+        """Test YYYY-MM-DD end_date query param includes snapshots taken later that day."""
+        start_snapshot = datetime(2026, 1, 1, 10, 0, 0)
+        end_day_snapshot = datetime(2027, 1, 1, 15, 30, 0)
+        next_day_snapshot = datetime(2027, 1, 2, 0, 0, 0)
+
+        for dt in (start_snapshot, end_day_snapshot, next_day_snapshot):
+            asset_snapshot_service.create_snapshot(db_session, dt)
+
+        # Summary endpoint (used by Snapshots page)
+        summary_response = client.get(
+            "/api/v1/snapshots/summary?start_date=2026-01-01&end_date=2027-01-01"
+        )
+        assert summary_response.status_code == 200
+        summary_data = summary_response.json()
+        assert summary_data["total"] == 2
+        assert [s["snapshot_date"] for s in summary_data["summaries"]] == [
+            end_day_snapshot.isoformat(),
+            start_snapshot.isoformat(),
+        ]
+
+        # List endpoint
+        list_response = client.get("/api/v1/snapshots?start_date=2026-01-01&end_date=2027-01-01")
+        assert list_response.status_code == 200
+        list_dates = {s["snapshot_date"] for s in list_response.json()["snapshots"]}
+        assert list_dates == {start_snapshot.isoformat(), end_day_snapshot.isoformat()}
+
     def test_get_snapshot_summary_empty(self, client):
         """Test GET /snapshots/summary returns empty list when no snapshots exist."""
         response = client.get("/api/v1/snapshots/summary")
