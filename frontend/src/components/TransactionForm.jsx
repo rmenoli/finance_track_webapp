@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { confirmPositionCloseIfNeeded } from '../utils/positionCloseWarning';
+import { formatLocalDate, isFutureDate } from '../utils/dateUtils';
 import './TransactionForm.css';
 
 function TransactionForm({ initialData, onSubmit, onCancel }) {
@@ -35,13 +36,8 @@ function TransactionForm({ initialData, onSubmit, onCancel }) {
     // Date validation
     if (!formData.date) {
       newErrors.date = 'Date is required';
-    } else {
-      const selectedDate = new Date(formData.date);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      if (selectedDate > today) {
-        newErrors.date = 'Transaction date cannot be in the future';
-      }
+    } else if (isFutureDate(formData.date)) {
+      newErrors.date = 'Transaction date cannot be in the future';
     }
 
     // ISIN validation
@@ -140,7 +136,7 @@ function TransactionForm({ initialData, onSubmit, onCancel }) {
             value={formData.date}
             onChange={handleChange}
             className={`input ${errors.date ? 'input-error' : ''}`}
-            max={new Date().toISOString().split('T')[0]}
+            max={formatLocalDate()}
           />
           {errors.date && <span className="error-message">{errors.date}</span>}
         </div>
