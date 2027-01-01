@@ -1,7 +1,7 @@
 """Asset snapshot service for business logic."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func
@@ -98,6 +98,27 @@ def create_snapshot(
     return snapshots, metadata
 
 
+def _apply_date_filters(
+    query,
+    start_date: datetime | None,
+    end_date: datetime | None,
+):
+    """Apply inclusive start/end date filters to an AssetSnapshot query.
+
+    When end_date has no time component (midnight 00:00:00, e.g. from a YYYY-MM-DD
+    date picker value), extend the upper bound to include the entire day
+    (< next day 00:00:00). Explicit timestamps are matched with <= end_date.
+    """
+    if start_date:
+        query = query.filter(AssetSnapshot.snapshot_date >= start_date)
+    if end_date:
+        if end_date.time() == time.min:
+            query = query.filter(AssetSnapshot.snapshot_date < end_date + timedelta(days=1))
+        else:
+            query = query.filter(AssetSnapshot.snapshot_date <= end_date)
+    return query
+
+
 def get_snapshots(
     db: Session,
     start_date: datetime | None = None,
@@ -117,11 +138,7 @@ def get_snapshots(
         List of asset snapshots ordered by snapshot_date DESC, asset_type ASC
     """
     query = db.query(AssetSnapshot)
-
-    if start_date:
-        query = query.filter(AssetSnapshot.snapshot_date >= start_date)
-    if end_date:
-        query = query.filter(AssetSnapshot.snapshot_date <= end_date)
+    query = _apply_date_filters(query, start_date, end_date)
     if asset_type:
         query = query.filter(AssetSnapshot.asset_type == asset_type)
 
@@ -226,10 +243,7 @@ def get_snapshot_summaries(
         func.sum(AssetSnapshot.value_eur).label("total_value_eur"),
     )
 
-    if start_date:
-        query = query.filter(AssetSnapshot.snapshot_date >= start_date)
-    if end_date:
-        query = query.filter(AssetSnapshot.snapshot_date <= end_date)
+    query = _apply_date_filters(query, start_date, end_date)
 
     # Group by snapshot_date, currency, asset_type, exchange_rate
     # Order by snapshot_date DESC
