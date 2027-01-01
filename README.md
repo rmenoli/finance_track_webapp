@@ -138,7 +138,7 @@ finance_track_webapp/
 │   ├── .env.production               # Production environment
 │   └── README.md                     # 📖 Frontend documentation
 │
-├── CLAUDE.md                         # Development guide for Claude Code
+├── AGENTS.md                         # Development guide for AI agents
 └── README.md                         # This file (high-level overview)
 ```
 
@@ -373,7 +373,7 @@ Verify Health → Complete ✓
 - **Backend API Docs**: http://localhost:8000/docs (Swagger UI)
 - **Backend README**: [`backend/README.md`](backend/README.md) - Full backend documentation
 - **Frontend README**: [`frontend/README.md`](frontend/README.md) - Full frontend documentation
-- **Development Guide**: [`CLAUDE.md`](CLAUDE.md) - Guide for Claude Code development
+- **Development Guide**: [`AGENTS.md`](AGENTS.md) - Guide for AI agent development
 
 ### API Overview
 
@@ -509,7 +509,7 @@ the 'unknown' address space.
    - Check browser Network tab after deployment
    - API calls should go to `/api/v1/*` (not `localhost:8000`)
 
-**📖 Detailed fix guide:** See [`CLAUDE.md`](CLAUDE.md#troubleshooting)
+**📖 Detailed fix guide:** See [`AGENTS.md`](AGENTS.md#troubleshooting)
 
 ### Port Already in Use
 
@@ -638,7 +638,7 @@ For issues and questions:
   - [Frontend troubleshooting](frontend/README.md#troubleshooting)
   - [Common issues](#common-issues) (above)
 - Review interactive API documentation at http://localhost:8000/docs
-- Consult [CLAUDE.md](CLAUDE.md) for development guidance
+- Consult [AGENTS.md](AGENTS.md) for development guidance
 
 ---
 

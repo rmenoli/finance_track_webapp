@@ -1258,7 +1258,7 @@ Build Docker Image → Push to ECR → Update Lambda → Health Check ✓
 ### Project Documentation
 - **Main README**: [`../README.md`](../README.md) - Project overview and quick start
 - **Frontend README**: [`../frontend/README.md`](../frontend/README.md) - Frontend documentation
-- **Development Guide**: [`../CLAUDE.md`](../CLAUDE.md) - Claude Code development guidance
+- **Development Guide**: [`../AGENTS.md`](../AGENTS.md) - AI agent development guidance
 
 ---
 
