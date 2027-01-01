@@ -163,7 +163,14 @@ jobs:
           IMAGE_LATEST: ${{ secrets.ECR_REGISTRY }}/${{ secrets.ECR_REPOSITORY }}:latest
         run: |
           cd backend
-          docker build -f Dockerfile.lambda -t $IMAGE_URI -t $IMAGE_LATEST .
+          docker build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            -f Dockerfile.lambda \
+            -t $IMAGE_URI \
+            -t $IMAGE_LATEST \
+            .
           docker push $IMAGE_URI
           docker push $IMAGE_LATEST
 
